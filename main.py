@@ -16,16 +16,32 @@ ENTRY = (
 MAX_CHARS = 159
 
 
+def validate_length(text: str) -> None:
+    """Raise ValueError unless the entry is 1..MAX_CHARS chars long."""
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"entry length {len(text)} outside 1..{MAX_CHARS}")
+
+
+def validate_format(text: str) -> None:
+    """Raise ValueError unless the entry is a non-blank single line."""
+    if not text.strip():
+        raise ValueError("entry is blank")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+
+
+def validate_entry(text: str) -> None:
+    """Run every gate: length first, then format."""
+    validate_length(text)
+    validate_format(text)
+
+
 def main() -> int:
     text = ENTRY
-    if not (1 <= len(text) <= MAX_CHARS):
-        print(f"entry length {len(text)} outside 1..{MAX_CHARS}", file=sys.stderr)
-        return 1
-    if not text.strip():
-        print("entry is blank", file=sys.stderr)
-        return 1
-    if "\n" in text or "\r" in text:
-        print("entry must be a single line", file=sys.stderr)
+    try:
+        validate_entry(text)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUT_DIR")
     if not out_dir:
